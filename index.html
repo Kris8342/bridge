@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wing Wall Layout — Field Sheet</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a1e;
+    color: #e8e6e1;
+    font-family: 'Barlow Condensed', sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  .sheet {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #232328;
+    border: 2px solid #3a3a40;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .header {
+    background: #2c2c32;
+    border-bottom: 2px solid #f5a623;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #f5a623;
+  }
+
+  .header .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #888;
+  }
+
+  .diagram-container {
+    padding: 32px 20px;
+    display: flex;
+    justify-content: center;
+    background: #1e1e22;
+    border-bottom: 1px solid #3a3a40;
+  }
+
+  svg text {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .dim-line { stroke: #f5a623; stroke-width: 1; }
+  .dim-text { fill: #f5a623; font-size: 12px; font-weight: 600; }
+  .wall-line { stroke: #e8e6e1; stroke-width: 3; stroke-linecap: round; }
+  .wing-line { stroke: #5bc0eb; stroke-width: 3; stroke-linecap: round; }
+  .construction-line { stroke: #666; stroke-width: 1; stroke-dasharray: 6,4; }
+  .angle-text { fill: #5bc0eb; font-size: 11px; font-weight: 600; }
+  .label-text { fill: #aaa; font-size: 11px; }
+  .point-dot { fill: #f5a623; }
+  .run-line { stroke: #e74c3c; stroke-width: 1.5; stroke-dasharray: 4,3; }
+  .offset-line { stroke: #2ecc71; stroke-width: 1.5; stroke-dasharray: 4,3; }
+  .run-text { fill: #e74c3c; font-size: 11px; font-weight: 600; }
+  .offset-text { fill: #2ecc71; font-size: 11px; font-weight: 600; }
+
+  .data-section {
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .data-card {
+    background: #2a2a30;
+    border: 1px solid #3a3a40;
+    border-radius: 6px;
+    padding: 14px 16px;
+    border-left: 3px solid #f5a623;
+  }
+
+  .data-card.blue { border-left-color: #5bc0eb; }
+  .data-card.red { border-left-color: #e74c3c; }
+  .data-card.green { border-left-color: #2ecc71; }
+  .data-card.full { grid-column: 1 / -1; }
+
+  .data-card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #777;
+    margin-bottom: 4px;
+  }
+
+  .data-card .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .data-card .note {
+    font-size: 13px;
+    color: #999;
+    margin-top: 4px;
+  }
+
+  .steps {
+    padding: 20px 24px;
+    border-top: 1px solid #3a3a40;
+  }
+
+  .steps h2 {
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #f5a623;
+    margin-bottom: 14px;
+  }
+
+  .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f5a623;
+    background: #3a3520;
+    border-radius: 4px;
+    padding: 2px 8px;
+    flex-shrink: 0;
+  }
+
+  .step-text {
+    font-size: 15px;
+    color: #ccc;
+    line-height: 1.4;
+  }
+
+  .step-text strong {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .step-text .measure {
+    font-family: 'JetBrains Mono', monospace;
+    color: #f5a623;
+    font-weight: 600;
+  }
+
+  .footer {
+    background: #2c2c32;
+    border-top: 1px solid #3a3a40;
+    padding: 12px 24px;
+    text-align: center;
+    font-size: 12px;
+    color: #555;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    padding: 12px 24px;
+    border-top: 1px solid #3a3a40;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #999;
+  }
+
+  .legend-swatch {
+    width: 20px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; padding: 0; }
+    .sheet { border: 2px solid #000; background: #fff; }
+    .header { background: #f0f0f0; border-bottom-color: #000; }
+    .header h1 { color: #000; }
+    .diagram-container { background: #fff; }
+    .data-card { background: #f8f8f8; }
+    .wall-line { stroke: #000; }
+    .wing-line { stroke: #444; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="header">
+    <h1>Wing Wall Field Layout</h1>
+    <div class="subtitle">16' WALL + 15' WINGS @ 45°</div>
+  </div>
+
+  <div class="diagram-container">
+    <svg viewBox="0 0 820 420" width="820" height="420">
+      <!-- Grid reference dots -->
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#f5a623" />
+        </marker>
+        <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#e74c3c" />
+        </marker>
+        <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#2ecc71" />
+        </marker>
+      </defs>
+
+      <!-- === LEFT WING WALL CONSTRUCTION === -->
+      <!-- Run line (horizontal extension from A) -->
+      <line x1="195" y1="220" x2="60" y2="220" class="run-line" />
+      <!-- Offset line (vertical drop from run endpoint) -->
+      <line x1="60" y1="220" x2="60" y2="355" class="offset-line" />
+      <!-- Construction square indicator -->
+      <rect x="60" y="220" width="12" height="12" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dimension - left -->
+      <line x1="195" y1="195" x2="60" y2="195" class="dim-line" />
+      <line x1="195" y1="190" x2="195" y2="200" class="dim-line" />
+      <line x1="60" y1="190" x2="60" y2="200" class="dim-line" />
+      <text x="127" y="190" text-anchor="middle" class="run-text">10'-7 5/16"</text>
+      <text x="127" y="180" text-anchor="middle" class="label-text">(RUN)</text>
+
+      <!-- Offset dimension - left -->
+      <line x1="38" y1="220" x2="38" y2="355" class="dim-line" />
+      <line x1="33" y1="220" x2="43" y2="220" class="dim-line" />
+      <line x1="33" y1="355" x2="43" y2="355" class="dim-line" />
+      <text x="30" y="290" text-anchor="middle" transform="rotate(-90, 30, 290)" class="offset-text">10'-7 5/16"</text>
+      <text x="16" y="290" text-anchor="middle" transform="rotate(-90, 16, 290)" class="label-text">(OFFSET)</text>
+
+      <!-- Left wing wall (the actual 45° wall) -->
+      <line x1="195" y1="220" x2="60" y2="355" class="wing-line" />
+
+      <!-- Wing wall dimension (15') -->
+      <text x="105" y="305" text-anchor="middle" transform="rotate(-45, 105, 305)" class="dim-text" style="font-size:14px">15'-0"</text>
+
+      <!-- 45° angle arc -->
+      <path d="M 170,220 A 30,30 0 0,1 174,244" fill="none" stroke="#5bc0eb" stroke-width="1.5" />
+      <text x="155" y="248" class="angle-text">45°</text>
+
+      <!-- === MAIN WALL === -->
+      <line x1="195" y1="220" x2="625" y2="220" class="wall-line" />
+
+      <!-- Main wall dimension -->
+      <line x1="195" y1="165" x2="625" y2="165" class="dim-line" />
+      <line x1="195" y1="160" x2="195" y2="170" class="dim-line" />
+      <line x1="625" y1="160" x2="625" y2="170" class="dim-line" />
+      <text x="410" y="160" text-anchor="middle" class="dim-text" style="font-size:15px">16'-0"</text>
+      <text x="410" y="148" text-anchor="middle" class="label-text">MAIN WALL</text>
+
+      <!-- === RIGHT WING WALL CONSTRUCTION === -->
+      <!-- Run line (horizontal extension from B) -->
+      <line x1="625" y1="220" x2="760" y2="220" class="run-line" />
+      <!-- Offset line (vertical drop from run endpoint) -->
+      <line x1="760" y1="220" x2="760" y2="355" class="offset-line" />
+      <!-- Construction square indicator -->
+      <rect x="748" y="220" width="12" height="12" fill="none" stroke="#666" stroke-width="1" />
+
+      <!-- Run dimension - right -->
+      <line x1="625" y1="195" x2="760" y2="195" class="dim-line" />
+      <line x1="625" y1="190" x2="625" y2="200" class="dim-line" />
+      <line x1="760" y1="190" x2="760" y2="200" class="dim-line" />
+      <text x="692" y="190" text-anchor="middle" class="run-text">10'-7 5/16"</text>
+      <text x="692" y="180" text-anchor="middle" class="label-text">(RUN)</text>
+
+      <!-- Offset dimension - right -->
+      <line x1="782" y1="220" x2="782" y2="355" class="dim-line" />
+      <line x1="777" y1="220" x2="787" y2="220" class="dim-line" />
+      <line x1="777" y1="355" x2="787" y2="355" class="dim-line" />
+      <text x="796" y="290" text-anchor="middle" transform="rotate(90, 796, 290)" class="offset-text">10'-7 5/16"</text>
+      <text x="810" y="290" text-anchor="middle" transform="rotate(90, 810, 290)" class="label-text">(OFFSET)</text>
+
+      <!-- Right wing wall -->
+      <line x1="625" y1="220" x2="760" y2="355" class="wing-line" />
+
+      <!-- Wing wall dimension -->
+      <text x="715" y="305" text-anchor="middle" transform="rotate(45, 715, 305)" class="dim-text" style="font-size:14px">15'-0"</text>
+
+      <!-- 45° angle arc -->
+      <path d="M 650,220 A 30,30 0 0,0 646,244" fill="none" stroke="#5bc0eb" stroke-width="1.5" />
+      <text x="652" y="248" class="angle-text">45°</text>
+
+      <!-- === POINTS === -->
+      <!-- Point A -->
+      <circle cx="195" cy="220" r="5" class="point-dot" />
+      <text x="195" y="213" text-anchor="middle" class="dim-text" style="font-size:13px; font-weight:700">A</text>
+
+      <!-- Point B -->
+      <circle cx="625" cy="220" r="5" class="point-dot" />
+      <text x="625" y="213" text-anchor="middle" class="dim-text" style="font-size:13px; font-weight:700">B</text>
+
+      <!-- Point C (left wing end) -->
+      <circle cx="60" cy="355" r="5" style="fill:#5bc0eb" />
+      <text x="60" y="372" text-anchor="middle" class="angle-text" style="font-size:13px; font-weight:700">C</text>
+
+      <!-- Point D (right wing end) -->
+      <circle cx="760" cy="355" r="5" style="fill:#5bc0eb" />
+      <text x="760" y="372" text-anchor="middle" class="angle-text" style="font-size:13px; font-weight:700">D</text>
+
+      <!-- === OVERALL DIMENSION === -->
+      <line x1="60" y1="400" x2="760" y2="400" class="dim-line" />
+      <line x1="60" y1="395" x2="60" y2="405" class="dim-line" />
+      <line x1="760" y1="395" x2="760" y2="405" class="dim-line" />
+      <text x="410" y="415" text-anchor="middle" class="dim-text" style="font-size:13px">OVERALL: 37'-2 5/8"</text>
+    </svg>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#e8e6e1"></div>
+      Main Wall
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#5bc0eb"></div>
+      Wing Wall (15')
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#e74c3c; border-top: 2px dashed #e74c3c; height:0"></div>
+      Run (along main line)
+    </div>
+    <div class="legend-item">
+      <div class="legend-swatch" style="background:#2ecc71; border-top: 2px dashed #2ecc71; height:0"></div>
+      Offset (perpendicular)
+    </div>
+  </div>
+
+  <div class="data-section">
+    <div class="data-card">
+      <div class="label">Main Wall</div>
+      <div class="value">16'-0"</div>
+      <div class="note">Point A → Point B</div>
+    </div>
+    <div class="data-card blue">
+      <div class="label">Each Wing Wall</div>
+      <div class="value">15'-0"</div>
+      <div class="note">Diagonal — your check measurement</div>
+    </div>
+    <div class="data-card red">
+      <div class="label">Run (along main line)</div>
+      <div class="value">10'-7 5/16"</div>
+      <div class="note">Extend main wall line past A or B</div>
+    </div>
+    <div class="data-card green">
+      <div class="label">Offset (perpendicular)</div>
+      <div class="value">10'-7 5/16"</div>
+      <div class="note">Square off the line at that point</div>
+    </div>
+    <div class="data-card full">
+      <div class="label">Overall Length (C to D)</div>
+      <div class="value">37'-2 5/8"</div>
+      <div class="note">Full footprint along the main wall axis</div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <h2>Field Layout Steps</h2>
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-text">Set your <strong>16' main wall</strong> line — mark both ends as <strong>Point A</strong> and <strong>Point B</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-text">At Point A, <strong>extend the main line</strong> outward <span class="measure">10'-7 5/16"</span> — this is the <strong>run</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-text">From that mark, come <strong>perpendicular (square)</strong> off the line <span class="measure">10'-7 5/16"</span> — this is the <strong>offset</strong>. That's <strong>Point C</strong></div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-text">Snap a line from <strong>A to C</strong> — verify it tapes <span class="measure">15'-0"</span> on the nose</div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-text">Repeat steps 2-4 at <strong>Point B</strong> to get <strong>Point D</strong> on the other side</div>
+    </div>
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-text"><strong>Check:</strong> Overall C to D along the main axis should be <span class="measure">37'-2 5/8"</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    45° WING WALL LAYOUT &mdash; ALL MEASUREMENTS IN FEET-INCHES &mdash; PRINT FOR FIELD USE
+  </div>
+</div>
+</body>
+</html>
